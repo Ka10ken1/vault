@@ -8,19 +8,23 @@
 
 ## Install
 
-You need Linux with a Wayland desktop, `gcc` and `make`. In this folder, run:
+You need Linux with a Wayland desktop, `gcc`, `make` and `curl`. Run:
 
 ```
-./install.sh
+curl -fsSL https://raw.githubusercontent.com/Ka10ken1/vault/master/install.sh | bash
 ```
 
 Then open **Vault** from your app launcher.
 
-| To... | Run |
-|---|---|
-| update | `./install.sh` again |
-| remove | `./install.sh --remove` (your passwords stay) |
-| try it without installing | `make run` (uses the same passwords) |
+**Update:** run the same command again.
+
+**Remove** (your passwords stay):
+
+```
+curl -fsSL https://raw.githubusercontent.com/Ka10ken1/vault/master/install.sh | bash -s -- --remove
+```
+
+If you have the code already, `./install.sh` and `./install.sh --remove` do the same.
 
 ## Use
 

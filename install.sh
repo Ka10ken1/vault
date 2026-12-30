@@ -3,7 +3,13 @@
 #
 #   ./install.sh            test, build and install
 #   ./install.sh --remove   remove the program, but keep your passwords
+#
+# It also works without the rest of the code, which it then downloads:
+#
+#   curl -fsSL https://raw.githubusercontent.com/Ka10ken1/vault/master/install.sh | bash
 set -eu
+
+code_url=https://github.com/Ka10ken1/vault/archive/refs/heads/master.tar.gz
 
 data_home=${XDG_DATA_HOME:-$HOME/.local/share}
 program=$HOME/.local/bin/vault
@@ -17,10 +23,45 @@ fail()
     exit 1
 }
 
+need()
+{
+    for tool in "$@"
+    do
+        command -v "$tool" > /dev/null || fail "please install $tool first"
+    done
+}
+
 # Our launcher names the program, so this tells our "vault" from anybody else's.
 is_installed()
 {
     grep -qsxF "Exec=\"$program\"" "$launcher"
+}
+
+# When started by curl, $0 is the shell and not this file.
+is_beside_the_code()
+{
+    [ "$(basename "$0")" = install.sh ] && [ -f "$(dirname "$0")/app/main.c" ]
+}
+
+download_code()
+{
+    need curl tar
+    echo "Downloading..."
+    download=$(mktemp -d)
+    trap 'rm -rf "$download"' EXIT
+    trap 'exit 1' HUP INT TERM
+    curl -fsSL "$code_url" -o "$download/code.tar.gz" || fail "the download failed"
+    tar -xzf "$download/code.tar.gz" -C "$download" --strip-components=1
+    cd "$download"
+}
+
+build()
+{
+    jobs=$(getconf _NPROCESSORS_ONLN)
+    echo "Testing..."
+    make -s -j "$jobs" test || fail "a test failed, so nothing was installed"
+    echo "Building..."
+    make -s -j "$jobs" build/vault || fail "building failed, so nothing was installed"
 }
 
 # Puts what it reads in place in one step, so that a running Vault is not disturbed
@@ -35,21 +76,18 @@ place()
     mv -f "$target.new" "$target"
 }
 
-build()
-{
-    command -v make > /dev/null || fail "make is missing"
-    jobs=$(getconf _NPROCESSORS_ONLN)
-    echo "Testing..."
-    make -s -j "$jobs" test || fail "a test failed, so nothing was installed"
-    echo "Building..."
-    make -s -j "$jobs" build/vault || fail "building failed, so nothing was installed"
-}
-
 install_vault()
 {
     if [ -e "$program" ] && ! is_installed
     then
         fail "$program already exists and is not this Vault"
+    fi
+    need make cc
+    if is_beside_the_code
+    then
+        cd "$(dirname "$0")"
+    else
+        download_code
     fi
     build
     place 644 "$icon" < desktop/vault.svg
@@ -68,11 +106,15 @@ remove_vault()
     echo "Removed. Your passwords are still in $passwords"
 }
 
-[ "$(id -u)" -ne 0 ] || fail "run this as yourself, without sudo"
-cd "$(dirname "$0")"
+main()
+{
+    [ "$(id -u)" -ne 0 ] || fail "run this as yourself, without sudo"
+    case "$#:${1-}" in
+        0:) install_vault ;;
+        1:--remove) remove_vault ;;
+        *) fail "the only option is --remove" ;;
+    esac
+}
 
-case "$#:${1-}" in
-    0:) install_vault ;;
-    1:--remove) remove_vault ;;
-    *) fail "use ./install.sh or ./install.sh --remove" ;;
-esac
+# Must stay the last line: if the download of this file stops halfway, nothing happens.
+main "$@"
