@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Vault
+Comment=Password manager
+Exec="@PROGRAM@"
+Icon=vault
+Categories=Utility;
+Keywords=password;login;
+StartupWMClass=vault

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>Vault: a round vault door with a keyhole</title>
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a3c52"/>
+      <stop offset="1" stop-color="#1e1e2e"/>
+    </linearGradient>
+    <linearGradient id="door" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a6c8ff"/>
+      <stop offset="1" stop-color="#6c9bea"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#wall)"/>
+  <circle cx="64" cy="64" r="47" fill="url(#door)"/>
+  <circle cx="64" cy="64" r="32" fill="none" stroke="#1e1e2e" stroke-opacity="0.35" stroke-width="4"/>
+
+  <g id="bolts" fill="#1e1e2e" fill-opacity="0.55">
+    <circle cx="64" cy="24.5" r="3.2" transform="rotate(30 64 64)"/>
+    <circle cx="64" cy="24.5" r="3.2" transform="rotate(90 64 64)"/>
+    <circle cx="64" cy="24.5" r="3.2" transform="rotate(150 64 64)"/>
+    <circle cx="64" cy="24.5" r="3.2" transform="rotate(210 64 64)"/>
+    <circle cx="64" cy="24.5" r="3.2" transform="rotate(270 64 64)"/>
+    <circle cx="64" cy="24.5" r="3.2" transform="rotate(330 64 64)"/>
+  </g>
+
+  <g id="keyhole" fill="#1e1e2e" stroke="#1e1e2e" stroke-width="3" stroke-linejoin="round">
+    <circle cx="64" cy="57" r="10.5"/>
+    <path d="M60 62 H68 L72 82 H56 Z"/>
+  </g>
+</svg>

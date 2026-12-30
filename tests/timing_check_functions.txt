@@ -1,0 +1,5 @@
+# Functions that DataFlowSanitizer cannot follow, because they are in libc.
+fun:explicit_bzero=uninstrumented
+fun:explicit_bzero=discard
+fun:main=uninstrumented
+fun:main=discard
